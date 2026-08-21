@@ -1,4 +1,7 @@
-export type TaskPriority = "low" | "medium" | "high";
+export type TaskPriority =
+  | "low"
+  | "medium"
+  | "high";
 
 export type TaskCategory =
   | "Study"
@@ -25,6 +28,10 @@ export interface Task {
   category?: TaskCategory;
 
   dueDate?: string;
+
+  reminder?: number;
+
+  notificationId?: string | null;
 
   createdAt: string;
 }

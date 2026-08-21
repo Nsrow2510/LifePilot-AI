@@ -1,9 +1,10 @@
 import React from "react";
 import {
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+
+import Markdown from "react-native-markdown-display";
 
 import { Bot, User } from "lucide-react-native";
 
@@ -51,18 +52,70 @@ export default function AIChatBubble({
             : styles.aiBubble,
         ]}
       >
-        <Text
-          style={[
-            styles.message,
-            isUser && styles.userMessage,
-          ]}
+        <Markdown
+          style={{
+            body: {
+              color: isUser
+                ? "#FFFFFF"
+                : Colors.text,
+              fontSize: Typography.body,
+              lineHeight: 24,
+              margin: 0,
+            },
+
+            paragraph: {
+              marginTop: 0,
+              marginBottom: 10,
+            },
+
+            heading1: {
+              fontSize: 22,
+              fontWeight: "700",
+              color: isUser
+                ? "#FFFFFF"
+                : Colors.text,
+            },
+
+            heading2: {
+              fontSize: 20,
+              fontWeight: "700",
+              color: isUser
+                ? "#FFFFFF"
+                : Colors.text,
+            },
+
+            heading3: {
+              fontSize: 18,
+              fontWeight: "700",
+              color: isUser
+                ? "#FFFFFF"
+                : Colors.text,
+            },
+
+            bullet_list: {
+              marginVertical: 6,
+            },
+
+            ordered_list: {
+              marginVertical: 6,
+            },
+
+            list_item: {
+              color: isUser
+                ? "#FFFFFF"
+                : Colors.text,
+            },
+
+            strong: {
+              fontWeight: "700",
+              color: isUser
+                ? "#FFFFFF"
+                : Colors.text,
+            },
+          }}
         >
           {message.content}
-        </Text>
-
-        <Text style={styles.timestamp}>
-          {message.timestamp}
-        </Text>
+        </Markdown>
       </View>
 
       {isUser && (
@@ -96,15 +149,11 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-
     backgroundColor: Colors.surface,
-
     justifyContent: "center",
     alignItems: "center",
-
     borderWidth: 1,
     borderColor: Colors.border,
-
     marginHorizontal: Spacing.sm,
   },
 
@@ -124,22 +173,5 @@ const styles = StyleSheet.create({
   userBubble: {
     backgroundColor: Colors.primary,
     borderTopRightRadius: 8,
-  },
-
-  message: {
-    fontSize: Typography.body,
-    lineHeight: 24,
-    color: Colors.text,
-  },
-
-  userMessage: {
-    color: "#FFFFFF",
-  },
-
-  timestamp: {
-    marginTop: 8,
-    fontSize: 12,
-    color: Colors.textSecondary,
-    alignSelf: "flex-end",
   },
 });

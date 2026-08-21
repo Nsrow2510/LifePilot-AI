@@ -5,6 +5,7 @@ import {
   useState,
   ReactNode,
 } from "react";
+import { useAIStore } from "@/store/aiStore";
 
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
@@ -36,13 +37,19 @@ export function AuthProvider({ children }: Props) {
     getInitialSession();
 
     const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-      }
-    );
+  data: { subscription },
+} = supabase.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    useAIStore.getState().clear();
+  }
+
+  if (event === "SIGNED_IN") {
+    useAIStore.getState().clear();
+  }
+
+  setSession(session);
+  setUser(session?.user ??null);
+});
 
     return () => {
       subscription.unsubscribe();
@@ -50,19 +57,21 @@ export function AuthProvider({ children }: Props) {
   }, []);
 
   async function getInitialSession() {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
 
-    setSession(session);
-    setUser(session?.user ?? null);
+  setSession(session);
+  setUser(session?.user ?? null);
 
-    setLoading(false);
-  }
+  setLoading(false);
+}
 
   async function signOut() {
-    await supabase.auth.signOut();
-  }
+  useAIStore.getState().clear();
+
+  await supabase.auth.signOut();
+}
 
   return (
     <AuthContext.Provider

@@ -1,7 +1,14 @@
 import React from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+} from "react-native";
 
-import { Colors, Spacing, Typography } from "@/theme";
+import {
+  Colors,
+  Typography,
+} from "@/theme";
 
 interface Props {
   text: string;
@@ -39,24 +46,24 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
 
-    paddingVertical: 12,
-    paddingHorizontal: 18,
+    paddingVertical: 9,
+    paddingHorizontal: 14,
 
-    marginRight: Spacing.sm,
-    marginBottom: Spacing.sm,
+    marginRight: 8,
+    marginBottom: 8,
 
     justifyContent: "center",
     alignItems: "center",
   },
 
   pressed: {
-    opacity: 0.9,
+    opacity: 0.8,
     transform: [{ scale: 0.97 }],
   },
 
   text: {
     color: Colors.text,
     fontSize: Typography.caption,
-    fontWeight: "600",
+    fontWeight: "500",
   },
 });

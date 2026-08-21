@@ -5,11 +5,11 @@ export function useTasks() {
   const isLoading = useTaskStore((state) => state.isLoading);
 
   const load = useTaskStore((state) => state.load);
-
   const addTask = useTaskStore((state) => state.addTask);
   const toggleTask = useTaskStore((state) => state.toggleTask);
   const deleteTask = useTaskStore((state) => state.deleteTask);
   const updateTask = useTaskStore((state) => state.updateTask);
+  const clear = useTaskStore((state) => state.clear);
 
   return {
     tasks,
@@ -19,5 +19,6 @@ export function useTasks() {
     toggleTask,
     deleteTask,
     updateTask,
+    clear,
   };
 }

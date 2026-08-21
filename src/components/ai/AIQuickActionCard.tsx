@@ -1,8 +1,14 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
 import { LucideIcon } from "lucide-react-native";
 
-import { Colors, Spacing, Typography } from "@/theme";
+import { Colors } from "@/theme";
 
 interface Props {
   title: string;
@@ -24,10 +30,17 @@ export default function AIQuickActionCard({
       ]}
     >
       <View style={styles.iconContainer}>
-        <Icon size={30} color={Colors.primary} />
+        <Icon
+          size={20}
+          color={Colors.primary}
+          strokeWidth={2}
+        />
       </View>
 
-      <Text numberOfLines={2} style={styles.title}>
+      <Text
+        numberOfLines={1}
+        style={styles.title}
+      >
         {title}
       </Text>
     </Pressable>
@@ -36,56 +49,63 @@ export default function AIQuickActionCard({
 
 const styles = StyleSheet.create({
   card: {
-    height: 130,
+    height: 68,
 
     backgroundColor: Colors.surface,
 
-    borderRadius: 20,
+    borderRadius: 14,
+
     borderWidth: 1,
     borderColor: Colors.border,
 
-    justifyContent: "center",
+    flexDirection: "row",
     alignItems: "center",
 
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: 12,
 
     shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
+    shadowOpacity: 0.02,
+    shadowRadius: 4,
     shadowOffset: {
       width: 0,
-      height: 5,
+      height: 2,
     },
 
-    elevation: 4,
+    elevation: 1,
   },
 
   pressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.97 }],
+    opacity: 0.8,
+
+    transform: [
+      {
+        scale: 0.98,
+      },
+    ],
   },
 
   iconContainer: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 36,
+    height: 36,
+
+    borderRadius: 10,
 
     justifyContent: "center",
     alignItems: "center",
 
-    backgroundColor: Colors.primary + "15",
+    backgroundColor: Colors.primary + "10",
 
-    marginBottom: 12,
+    marginRight: 10,
   },
 
   title: {
-    textAlign: "center",
+    flex: 1,
 
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: "600",
 
     color: Colors.text,
 
-    lineHeight: 20,
+    letterSpacing: -0.15,
   },
 });

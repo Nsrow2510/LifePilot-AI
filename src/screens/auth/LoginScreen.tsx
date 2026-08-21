@@ -13,6 +13,7 @@ import PrimaryButton from "@/components/buttons/PrimaryButton";
 import AppTextInput from "@/components/inputs/AppTextInput";
 
 import { signIn } from "@/services/auth/authService";
+import { signInWithGoogle } from "@/services/supabase/auth";
 
 import {
   Colors,
@@ -71,6 +72,28 @@ export default function LoginScreen() {
     }
   }
 
+  async function handleGoogleSignIn() {
+  try {
+    setLoading(true);
+
+    const success = await signInWithGoogle();
+
+    console.log("SUCCESS:", success);
+
+    if (success) {
+      console.log("Navigating to index...");
+      router.replace("/");
+    }
+  } catch (error: any) {
+    Alert.alert(
+      "Google Sign-In Failed",
+      error?.message ?? "Something went wrong."
+    );
+  } finally {
+    setLoading(false);
+  }
+}
+
   return (
     <Screen>
       <View style={styles.container}>
@@ -122,6 +145,14 @@ export default function LoginScreen() {
             loading={loading}
           />
 
+          <View style={{ height: Spacing.md }} />
+
+          <PrimaryButton
+            title="Continue with Google"
+            onPress={handleGoogleSignIn}
+            loading={loading}
+          />
+
           <Pressable
             onPress={() =>
               router.push("/auth/signup")
@@ -139,39 +170,40 @@ export default function LoginScreen() {
     </Screen>
   );
 }
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "space-between",
+    paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.xl,
   },
 
   title: {
-    fontSize: Typography.h1,
-    fontWeight: "700",
-    color: Colors.text,
-    marginTop: 40,
-  },
+  fontSize: Typography.h1,
+  fontWeight: "700",
+  color: Colors.text,
+  marginBottom: Spacing.sm,
+},
 
   subtitle: {
-    marginTop: Spacing.sm,
-    color: Colors.textSecondary,
     fontSize: Typography.body,
+    color: Colors.textSecondary,
     marginBottom: Spacing.xl,
   },
 
   forgot: {
-    alignSelf: "flex-end",
+    marginTop: Spacing.md,
+    textAlign: "right",
     color: Colors.primary,
+    fontSize: Typography.caption,
     fontWeight: "600",
-    marginTop: -Spacing.md,
   },
 
   footer: {
     marginTop: Spacing.lg,
     textAlign: "center",
     color: Colors.textSecondary,
+    fontSize: Typography.caption,
   },
 
   link: {

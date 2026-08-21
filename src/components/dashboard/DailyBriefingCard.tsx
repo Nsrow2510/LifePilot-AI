@@ -1,8 +1,17 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { Sparkles } from "lucide-react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import {
+  Sparkles,
+  RefreshCw,
+  ArrowRight,
+} from "lucide-react-native";
 
-import { Colors, Spacing, Typography } from "@/theme";
+import { Colors } from "@/theme";
 
 interface DailyBriefingCardProps {
   pendingTasks: number;
@@ -11,73 +20,144 @@ interface DailyBriefingCardProps {
 export default function DailyBriefingCard({
   pendingTasks,
 }: DailyBriefingCardProps) {
+  const taskText =
+    pendingTasks === 0
+      ? "Your day looks clear. You have no urgent tasks to focus on today."
+      : `Your day looks manageable. You have ${pendingTasks} task${
+          pendingTasks !== 1 ? "s" : ""
+        } to focus on today.`;
+
   return (
     <View style={styles.card}>
+      {/* Header */}
       <View style={styles.header}>
-        <Sparkles
-          size={20}
-          color={Colors.primary}
-        />
+        <View style={styles.iconBox}>
+          <Sparkles
+            size={22}
+            color={Colors.primary}
+            strokeWidth={2.5}
+          />
+        </View>
 
         <Text style={styles.title}>
-          Daily Briefing
+          AI DAILY BRIEF
         </Text>
+
+        <Pressable
+          style={styles.refreshButton}
+          hitSlop={8}
+        >
+          <RefreshCw
+            size={23}
+            color="#FFFFFF"
+            strokeWidth={2}
+          />
+        </Pressable>
       </View>
 
+      {/* Brief */}
       <Text style={styles.body}>
-        Good morning, Navneet. You have{" "}
-        <Text style={styles.bold}>
-          {pendingTasks} pending task
-          {pendingTasks !== 1 ? "s" : ""}
-        </Text>{" "}
-        today.
+        {taskText}
       </Text>
 
-      <Text style={styles.tip}>
-        {pendingTasks === 0
-          ? "🎉 You're all caught up!"
-          : "💡 Finish your highest priority task first."}
-      </Text>
+      {/* Details */}
+      <Pressable
+        style={styles.detailsButton}
+        hitSlop={8}
+      >
+        <Text style={styles.detailsText}>
+          View details
+        </Text>
+
+        <ArrowRight
+          size={22}
+          color="#FFFFFF"
+          strokeWidth={2}
+        />
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    marginTop: Spacing.lg,
-    padding: Spacing.lg,
-    borderRadius: 18,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    backgroundColor: Colors.primary,
+
+    borderRadius: 28,
+
+    paddingHorizontal: 26,
+    paddingTop: 24,
+    paddingBottom: 22,
+
+    marginTop: 8,
   },
 
   header: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: Spacing.md,
+
+    minHeight: 48,
+  },
+
+  iconBox: {
+    width: 48,
+    height: 48,
+
+    borderRadius: 15,
+
+    backgroundColor: "#FFFFFF",
+
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   title: {
-    marginLeft: Spacing.sm,
-    fontSize: Typography.h3,
-    fontWeight: "700",
-    color: Colors.text,
+    flex: 1,
+
+    marginLeft: 14,
+
+    color: "#FFFFFF",
+
+    fontSize: 17,
+    fontWeight: "800",
+
+    letterSpacing: 1,
+  },
+
+  refreshButton: {
+    width: 38,
+    height: 38,
+
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   body: {
-    fontSize: Typography.body,
-    color: Colors.text,
-    lineHeight: 24,
+    marginTop: 17,
+
+    color: "#FFFFFF",
+
+    fontSize: 18,
+    fontWeight: "500",
+
+    lineHeight: 29,
   },
 
-  bold: {
-    fontWeight: "700",
+  detailsButton: {
+    flexDirection: "row",
+    alignItems: "center",
+
+    alignSelf: "flex-start",
+
+    marginTop: 22,
   },
 
-  tip: {
-    marginTop: Spacing.md,
-    color: Colors.primary,
-    fontWeight: "600",
+  detailsText: {
+    color: "#FFFFFF",
+
+    fontSize: 17,
+    fontWeight: "800",
+
+    marginRight: 8,
   },
 });

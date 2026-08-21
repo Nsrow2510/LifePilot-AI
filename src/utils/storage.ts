@@ -15,4 +15,4 @@ export const clearOnboarding = async () => {
   await AsyncStorage.removeItem(ONBOARDING_KEY);
 };
 
-export const DEV_ALWAYS_SHOW_ONBOARDING = true;
+export const DEV_ALWAYS_SHOW_ONBOARDING = false;

@@ -108,7 +108,7 @@ export default function DrawerLayout() {
       <Drawer.Screen
         name="settings"
         options={{
-          title: "Settings",
+          title: "Profile & Settings",
           drawerIcon: ({ color, size }) => (
             <Settings color={color} size={size} />
           ),

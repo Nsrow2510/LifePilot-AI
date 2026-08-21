@@ -7,66 +7,58 @@ import {
 } from "react-native";
 
 import { AIConversation } from "@/store/aiStore";
-import { Colors, Spacing, Typography } from "@/theme";
+import {
+  Colors,
+  Spacing,
+  Typography,
+} from "@/theme";
 
 import ConversationCard from "./ConversationCard";
 
 interface Props {
   conversations: AIConversation[];
-  onConversationPress: (conversation: AIConversation) => void;
+  onConversationPress: (
+    conversation: AIConversation
+  ) => void;
 
-  header?: React.ReactElement;
-  footer?: React.ReactElement;
+  scrollEnabled?: boolean;
 }
 
 export default function ConversationList({
   conversations,
   onConversationPress,
-  header,
-  footer,
+  scrollEnabled = false,
 }: Props) {
+  if (conversations.length === 0) {
+    return (
+      <View style={styles.emptyContainer}>
+        <Text style={styles.emptyTitle}>
+          No conversations yet
+        </Text>
+
+        <Text style={styles.emptySubtitle}>
+          Start your first conversation
+          with LifePilot AI.
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <FlatList
       data={conversations}
       keyExtractor={(item) => item.id}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.list}
-      ListHeaderComponent={
-        <>
-          {header}
-
-          <Text style={styles.heading}>
-            Recent Conversations
-          </Text>
-
-          {conversations.length === 0 && (
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyTitle}>
-                No conversations yet
-              </Text>
-
-              <Text style={styles.emptySubtitle}>
-                Start a new chat with LifePilot AI.
-              </Text>
-            </View>
-          )}
-        </>
-      }
       renderItem={({ item }) => (
         <ConversationCard
           conversation={item}
-          onPress={() => onConversationPress(item)}
+          onPress={() =>
+            onConversationPress(item)
+          }
         />
       )}
-      ListFooterComponent={
-        conversations.length > 0 ? (
-          <View style={styles.footer}>
-            {footer}
-          </View>
-        ) : (
-          footer
-        )
-      }
+      scrollEnabled={scrollEnabled}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={styles.list}
     />
   );
 }
@@ -74,27 +66,14 @@ export default function ConversationList({
 const styles = StyleSheet.create({
   list: {
     paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.lg,
-    paddingBottom: 120,
-  },
-
-  heading: {
-    fontSize: Typography.h3,
-    fontWeight: "700",
-    color: Colors.text,
-    marginBottom: Spacing.md,
-    marginTop: Spacing.lg,
-  },
-
-  footer: {
-    marginTop: Spacing.xl,
+    paddingBottom: Spacing.md,
   },
 
   emptyContainer: {
+    paddingVertical: 40,
+    paddingHorizontal: Spacing.xl,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 60,
-    paddingHorizontal: Spacing.xl,
   },
 
   emptyTitle: {
@@ -108,5 +87,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     color: Colors.textSecondary,
     fontSize: Typography.body,
+    lineHeight: 22,
   },
 });

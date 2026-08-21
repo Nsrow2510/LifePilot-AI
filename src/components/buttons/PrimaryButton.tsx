@@ -19,6 +19,7 @@ interface PrimaryButtonProps {
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
+  secondary?: boolean;
 }
 
 export default function PrimaryButton({
@@ -26,6 +27,7 @@ export default function PrimaryButton({
   onPress,
   loading = false,
   disabled = false,
+  secondary = false,
 }: PrimaryButtonProps) {
   return (
     <TouchableOpacity
@@ -34,13 +36,28 @@ export default function PrimaryButton({
       onPress={onPress}
       style={[
         styles.button,
+        secondary && styles.secondaryButton,
         disabled && styles.disabled,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={Colors.white} />
+        <ActivityIndicator
+          color={
+            secondary
+              ? Colors.primary
+              : Colors.white
+          }
+        />
       ) : (
-        <Text style={styles.text}>{title}</Text>
+        <Text
+          style={[
+            styles.text,
+            secondary &&
+              styles.secondaryText,
+          ]}
+        >
+          {title}
+        </Text>
       )}
     </TouchableOpacity>
   );
@@ -68,5 +85,13 @@ const styles = StyleSheet.create({
     color: Colors.white,
     fontSize: Typography.body,
     fontWeight: "600",
+  },
+
+  secondaryButton: {
+    backgroundColor: Colors.secondary,
+  },
+
+  secondaryText: {
+    color: Colors.primary,
   },
 });

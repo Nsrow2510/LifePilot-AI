@@ -1,13 +1,22 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { SUGGESTIONS } from "@/constants/ai";
 import SuggestionChip from "./SuggestionChip";
 
-import { Colors, Spacing, Typography } from "@/theme";
+import {
+  Colors,
+  Typography,
+} from "@/theme";
 
 interface Props {
-  onSuggestionPress: (prompt: string) => void;
+  onSuggestionPress: (
+    prompt: string
+  ) => void;
 }
 
 export default function Suggestions({
@@ -15,16 +24,22 @@ export default function Suggestions({
 }: Props) {
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>✨ Try Asking</Text>
+      <Text style={styles.heading}>
+        ✨ Try Asking
+      </Text>
 
       <View style={styles.wrapper}>
-        {SUGGESTIONS.slice(0, 6).map((suggestion) => (
-          <SuggestionChip
-            key={suggestion}
-            text={suggestion}
-            onPress={() => onSuggestionPress(suggestion)}
-          />
-        ))}
+        {SUGGESTIONS.slice(0, 6).map(
+          (suggestion) => (
+            <SuggestionChip
+              key={suggestion}
+              text={suggestion}
+              onPress={() =>
+                onSuggestionPress(suggestion)
+              }
+            />
+          )
+        )}
       </View>
     </View>
   );
@@ -32,14 +47,16 @@ export default function Suggestions({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: Spacing.xl,
+    marginTop: 6,
+    marginHorizontal: 20,
+    marginBottom: 24,
   },
 
   heading: {
     fontSize: Typography.h3,
     fontWeight: "700",
     color: Colors.text,
-    marginBottom: Spacing.md,
+    marginBottom: 10,
   },
 
   wrapper: {

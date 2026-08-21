@@ -37,19 +37,25 @@ export default function ConversationCard({
   conversation,
   onPress,
 }: Props) {
-  const { deleteConversation } = useAIStore();
+  const deleteConversation = useAIStore(
+    (state) => state.deleteConversation
+  );
 
   const swipeableRef = useRef<Swipeable>(null);
 
-  const [isSwipeOpen, setIsSwipeOpen] = useState(false);
+  const [isSwipeOpen, setIsSwipeOpen] =
+    useState(false);
 
   const preview =
     [...conversation.messages]
       .reverse()
-      .find((message) => message.role === "user")
-      ?.content ?? "No messages yet";
+      .find(
+        (message) => message.role === "user"
+      )?.content ?? "No messages yet";
 
-  const time = getRelativeTime(conversation.updatedAt);
+  const time = getRelativeTime(
+    conversation.updatedAt
+  );
 
   const renderRightActions = () => (
     <Pressable
@@ -70,10 +76,13 @@ export default function ConversationCard({
             {
               text: "Delete",
               style: "destructive",
-              onPress: () => {
+              onPress: async () => {
                 swipeableRef.current?.close();
                 setIsSwipeOpen(false);
-                deleteConversation(conversation.id);
+
+                await deleteConversation(
+                  conversation.id
+                );
               },
             },
           ]
@@ -81,8 +90,8 @@ export default function ConversationCard({
       }
     >
       <Trash2
-        size={24}
-        color="#fff"
+        size={20}
+        color="#FFFFFF"
       />
 
       <Text style={styles.deleteText}>
@@ -96,8 +105,12 @@ export default function ConversationCard({
       ref={swipeableRef}
       renderRightActions={renderRightActions}
       overshootRight={false}
-      onSwipeableWillOpen={() => setIsSwipeOpen(true)}
-      onSwipeableClose={() => setIsSwipeOpen(false)}
+      onSwipeableWillOpen={() =>
+        setIsSwipeOpen(true)
+      }
+      onSwipeableClose={() =>
+        setIsSwipeOpen(false)
+      }
     >
       <Pressable
         onPress={() => {
@@ -107,12 +120,14 @@ export default function ConversationCard({
         }}
         style={({ pressed }) => [
           styles.card,
-          pressed && !isSwipeOpen && styles.pressed,
+          pressed &&
+            !isSwipeOpen &&
+            styles.pressed,
         ]}
       >
         <View style={styles.iconContainer}>
           <MessageSquare
-            size={22}
+            size={19}
             color={Colors.primary}
           />
         </View>
@@ -141,7 +156,7 @@ export default function ConversationCard({
 
         {!isSwipeOpen && (
           <ChevronRight
-            size={20}
+            size={18}
             color={Colors.textSecondary}
           />
         )}
@@ -155,48 +170,53 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
 
+    minHeight: 76,
+
     backgroundColor: Colors.surface,
 
-    marginBottom: Spacing.md,
+    marginBottom: 10,
 
-    padding: Spacing.lg,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
 
-    borderRadius: 18,
+    borderRadius: 16,
 
     borderWidth: 1,
     borderColor: Colors.border,
 
     shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
+    shadowOpacity: 0.035,
+    shadowRadius: 7,
     shadowOffset: {
       width: 0,
-      height: 4,
+      height: 2,
     },
 
-    elevation: 3,
+    elevation: 2,
   },
 
   pressed: {
-    transform: [{ scale: 0.98 }],
+    opacity: 0.85,
+    transform: [{ scale: 0.985 }],
   },
 
   iconContainer: {
-    width: 48,
-    height: 48,
+    width: 42,
+    height: 42,
 
-    borderRadius: 24,
+    borderRadius: 21,
 
     justifyContent: "center",
     alignItems: "center",
 
-    backgroundColor: Colors.primary + "15",
+    backgroundColor: Colors.primary + "12",
 
-    marginRight: Spacing.md,
+    marginRight: 12,
   },
 
   content: {
     flex: 1,
+    justifyContent: "center",
   },
 
   titleRow: {
@@ -208,9 +228,9 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     fontSize: Typography.body,
-    fontWeight: "700",
+    fontWeight: "600",
     color: Colors.text,
-    marginRight: Spacing.sm,
+    marginRight: 8,
   },
 
   time: {
@@ -220,17 +240,17 @@ const styles = StyleSheet.create({
   },
 
   subtitle: {
-    marginTop: 4,
+    marginTop: 3,
     color: Colors.textSecondary,
     fontSize: Typography.caption,
   },
 
   deleteButton: {
-    width: 110,
+    width: 92,
 
-    marginBottom: Spacing.md,
+    marginBottom: 10,
 
-    borderRadius: 18,
+    borderRadius: 16,
 
     backgroundColor: "#EF4444",
 
@@ -239,9 +259,9 @@ const styles = StyleSheet.create({
   },
 
   deleteText: {
-    marginTop: 6,
-    color: "#fff",
-    fontWeight: "700",
-    fontSize: 14,
+    marginTop: 4,
+    color: "#FFFFFF",
+    fontWeight: "600",
+    fontSize: 12,
   },
-}); 
+});

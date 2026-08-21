@@ -1,13 +1,18 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
 import {
-  CheckSquare,
-  CircleCheckBig,
-  TriangleAlert,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
+import {
+  Check,
   CalendarDays,
+  Mail,
+  Repeat2,
 } from "lucide-react-native";
 
-import { Colors, Spacing, Typography } from "@/theme";
+import { Colors } from "@/theme";
 
 interface OverviewCardProps {
   totalTasks: number;
@@ -16,99 +21,193 @@ interface OverviewCardProps {
   highPriorityTasks: number;
 }
 
-const Item = ({
-  icon,
-  label,
-  value,
-}: {
+interface StatCardProps {
   icon: React.ReactNode;
-  label: string;
   value: number;
-}) => (
-  <View style={styles.row}>
-    <View style={styles.left}>
-      {icon}
-      <Text style={styles.label}>{label}</Text>
-    </View>
+  label: string;
+  iconBackground: string;
+  iconColor: string;
+}
 
-    <Text style={styles.value}>{value}</Text>
-  </View>
-);
+function StatCard({
+  icon,
+  value,
+  label,
+  iconBackground,
+  iconColor,
+}: StatCardProps) {
+  return (
+    <View style={styles.statCard}>
+      <View
+        style={[
+          styles.iconBox,
+          {
+            backgroundColor: iconBackground,
+          },
+        ]}
+      >
+        {React.cloneElement(
+          icon as React.ReactElement,
+          {
+            color: iconColor,
+          }
+        )}
+      </View>
+
+      <View>
+        <Text style={styles.value}>
+          {value}
+        </Text>
+
+        <Text style={styles.label}>
+          {label}
+        </Text>
+      </View>
+    </View>
+  );
+}
 
 export default function OverviewCard({
   totalTasks,
-  pendingTasks,
-  completedTasks,
-  highPriorityTasks,
 }: OverviewCardProps) {
   return (
-    <View style={styles.card}>
-      <Text style={styles.title}>Today's Overview</Text>
+    <View style={styles.container}>
+      <Text style={styles.sectionTitle}>
+        Your day at a glance
+      </Text>
 
-      <Item
-        icon={<CheckSquare color={Colors.primary} size={20} />}
-        label="Total Tasks"
-        value={totalTasks}
-      />
+      <View style={styles.grid}>
+        <StatCard
+          value={totalTasks}
+          label="Tasks today"
+          icon={
+            <Check
+              size={21}
+              strokeWidth={3}
+            />
+          }
+          iconColor={Colors.primary}
+          iconBackground="#EEEEFF"
+        />
 
-      <Item
-        icon={<CalendarDays color={Colors.primary} size={20} />}
-        label="Pending"
-        value={pendingTasks}
-      />
+        <StatCard
+          value={0}
+          label="Upcoming"
+          icon={
+            <CalendarDays
+              size={21}
+              strokeWidth={2}
+            />
+          }
+          iconColor="#3182CE"
+          iconBackground="#EAF4FF"
+        />
 
-      <Item
-        icon={<CircleCheckBig color={Colors.primary} size={20} />}
-        label="Completed"
-        value={completedTasks}
-      />
+        <StatCard
+          value={0}
+          label="Unread email"
+          icon={
+            <Mail
+              size={21}
+              strokeWidth={2}
+            />
+          }
+          iconColor="#D96B35"
+          iconBackground="#FFF0E9"
+        />
 
-      <Item
-        icon={<TriangleAlert color={Colors.primary} size={20} />}
-        label="High Priority"
-        value={highPriorityTasks}
-      />
+        <StatCard
+          value={0}
+          label="Subscriptions"
+          icon={
+            <Repeat2
+              size={21}
+              strokeWidth={2}
+            />
+          }
+          iconColor="#16A67A"
+          iconBackground="#E8F8F2"
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: Colors.surface,
-    borderRadius: 18,
-    padding: Spacing.lg,
-    borderWidth: 1,
-    borderColor: Colors.border,
+  container: {
+    marginTop: 18,
   },
 
-  title: {
-    fontSize: Typography.h3,
-    fontWeight: "700",
-    marginBottom: Spacing.lg,
-    color: Colors.text,
-  },
+  sectionTitle: {
 
-  row: {
+  fontSize: 21,
+
+  lineHeight: 26,
+
+  fontWeight: "800",
+
+  color: Colors.text,
+
+  marginBottom: 12,
+
+  letterSpacing: -0.3,
+
+},
+
+  grid: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: Spacing.md,
+    rowGap: 12,
   },
 
-  left: {
-    flexDirection: "row",
-    alignItems: "center",
+  statCard: {
+    width: "48.3%",
+    height: 142,
+
+    backgroundColor: Colors.surface,
+
+    borderRadius: 20,
+
+    borderWidth: 1,
+    borderColor: "#E1E5EE",
+
+    padding: 16,
+
+    justifyContent: "space-between",
   },
 
-  label: {
-    marginLeft: Spacing.md,
-    fontSize: Typography.body,
-    color: Colors.text,
+  iconBox: {
+    width: 46,
+    height: 46,
+
+    borderRadius: 15,
+
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   value: {
-    fontSize: Typography.h3,
-    fontWeight: "700",
-    color: Colors.primary,
-  },
+
+  fontSize: 30,
+
+  lineHeight: 34,
+
+  fontWeight: "800",
+
+  color: Colors.text,
+
+},
+
+  label: {
+
+  fontSize: 14,
+
+  lineHeight: 18,
+
+  color: Colors.textSecondary,
+
+  marginTop: 1,
+
+},
 });

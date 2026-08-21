@@ -1,12 +1,55 @@
+import React, { useEffect, useState } from "react";
 import { Redirect } from "expo-router";
-import { ActivityIndicator, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {
+  ActivityIndicator,
+  View,
+} from "react-native";
 
 import { useAuth } from "@/hooks/useAuth";
 
 export default function Index() {
-  const { user, loading } = useAuth();
+  const { user, loading: authLoading } =
+    useAuth();
 
-  if (loading) {
+  const [
+    checkingOnboarding,
+    setCheckingOnboarding,
+  ] = useState(true);
+
+  const [
+    hasSeenOnboarding,
+    setHasSeenOnboarding,
+  ] = useState(false);
+
+  useEffect(() => {
+    async function checkOnboarding() {
+      try {
+        const value =
+          await AsyncStorage.getItem(
+            "hasSeenOnboarding"
+          );
+
+        setHasSeenOnboarding(
+          value === "true"
+        );
+      } catch (error) {
+        console.log(
+          "Error checking onboarding:",
+          error
+        );
+      } finally {
+        setCheckingOnboarding(false);
+      }
+    }
+
+    checkOnboarding();
+  }, []);
+
+  if (
+    checkingOnboarding ||
+    authLoading
+  ) {
     return (
       <View
         style={{
@@ -20,9 +63,19 @@ export default function Index() {
     );
   }
 
-  if (user) {
-  return <Redirect href="/(drawer)/(tabs)/home" />;
-}
+  if (!hasSeenOnboarding) {
+    return (
+      <Redirect href="/onboarding/splash" />
+    );
+  }
 
-return <Redirect href="/auth/welcome" />;
+  if (user) {
+    return (
+      <Redirect href="/(drawer)/(tabs)/home" />
+    );
+  }
+
+  return (
+    <Redirect href="/auth/login" />
+  );
 }

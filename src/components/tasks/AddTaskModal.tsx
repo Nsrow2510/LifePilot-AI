@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+
 import {
   KeyboardAvoidingView,
   Modal,
@@ -39,6 +40,8 @@ interface AddTaskModalProps {
   category?: TaskCategory;
   dueDate?: string;
 
+  reminder?: number | null;
+
   heading?: string;
   buttonTitle?: string;
 
@@ -49,9 +52,33 @@ interface AddTaskModalProps {
     description: string,
     priority: TaskPriority,
     category?: TaskCategory,
-    dueDate?: string
+    dueDate?: string,
+    reminder?: number | null
   ) => Promise<void>;
 }
+
+const REMINDER_OPTIONS = [
+  {
+    label: "None",
+    value: null,
+  },
+  {
+    label: "5 minutes before",
+    value: 5,
+  },
+  {
+    label: "15 minutes before",
+    value: 15,
+  },
+  {
+    label: "30 minutes before",
+    value: 30,
+  },
+  {
+    label: "1 hour before",
+    value: 60,
+  },
+];
 
 export default function AddTaskModal({
   visible,
@@ -63,39 +90,56 @@ export default function AddTaskModal({
   category: initialCategory,
   dueDate: initialDueDate,
 
+  reminder: initialReminder = null,
+
   heading = "Add Task",
   buttonTitle = "Create Task",
 
   onClose,
   onSave,
 }: AddTaskModalProps) {
-  const [title, setTitle] = useState(initialTitle);
+  const [title, setTitle] =
+    useState(initialTitle);
 
   const [description, setDescription] =
     useState(initialDescription);
 
   const [priority, setPriority] =
-    useState<TaskPriority>(initialPriority);
+    useState<TaskPriority>(
+      initialPriority
+    );
 
   const [category, setCategory] =
-    useState<TaskCategory | undefined>(
-      initialCategory
-    );
+    useState<
+      TaskCategory | undefined
+    >(initialCategory);
 
   const [dueDate, setDueDate] =
     useState<string | undefined>(
       initialDueDate
     );
 
-  useEffect(() => {
-    if (visible) {
-      setTitle(initialTitle);
-      setDescription(initialDescription);
+  const [reminder, setReminder] =
+    useState<number | null>(
+      initialReminder
+    );
 
-      setPriority(initialPriority);
-      setCategory(initialCategory);
-      setDueDate(initialDueDate);
-    }
+  useEffect(() => {
+    if (!visible) return;
+
+    setTitle(initialTitle);
+
+    setDescription(
+      initialDescription
+    );
+
+    setPriority(initialPriority);
+
+    setCategory(initialCategory);
+
+    setDueDate(initialDueDate);
+
+    setReminder(initialReminder);
   }, [
     visible,
     initialTitle,
@@ -103,28 +147,47 @@ export default function AddTaskModal({
     initialPriority,
     initialCategory,
     initialDueDate,
+    initialReminder,
   ]);
 
   const handleSave = async () => {
     if (!title.trim()) return;
+
+    /*
+     * A reminder only makes sense
+     * when a due date exists.
+     */
+    const finalReminder =
+      dueDate ? reminder : null;
 
     await onSave(
       title.trim(),
       description.trim(),
       priority,
       category,
-      dueDate
+      dueDate,
+      finalReminder
     );
 
     setTitle("");
     setDescription("");
 
     setPriority("medium");
+
     setCategory(undefined);
+
     setDueDate(undefined);
+
+    setReminder(null);
 
     onClose();
   };
+
+  const selectedReminder =
+    REMINDER_OPTIONS.find(
+      (option) =>
+        option.value === reminder
+    );
 
   return (
     <Modal
@@ -141,7 +204,9 @@ export default function AddTaskModal({
             : "height"
         }
         keyboardVerticalOffset={
-          Platform.OS === "ios" ? 20 : 0
+          Platform.OS === "ios"
+            ? 20
+            : 0
         }
       >
         <ScrollView
@@ -151,7 +216,9 @@ export default function AddTaskModal({
           }
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
-          showsVerticalScrollIndicator={false}
+          showsVerticalScrollIndicator={
+            false
+          }
         >
           <View style={styles.container}>
             <Text style={styles.heading}>
@@ -169,9 +236,12 @@ export default function AddTaskModal({
               label="Description"
               placeholder="Optional"
               value={description}
-              onChangeText={setDescription}
+              onChangeText={
+                setDescription
+              }
             />
-                        <Text style={styles.label}>
+
+            <Text style={styles.label}>
               Priority
             </Text>
 
@@ -198,17 +268,107 @@ export default function AddTaskModal({
               onChange={setDueDate}
             />
 
-            <View style={styles.buttonContainer}>
+            <Text style={styles.label}>
+              Reminder
+            </Text>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={
+                false
+              }
+              contentContainerStyle={
+                styles.reminderContainer
+              }
+            >
+              {REMINDER_OPTIONS.map(
+                (option) => {
+                  const selected =
+                    option.value ===
+                    reminder;
+
+                  return (
+                    <Pressable
+                      key={
+                        option.label
+                      }
+                      disabled={!dueDate}
+                      onPress={() =>
+                        setReminder(
+                          option.value
+                        )
+                      }
+                      style={[
+                        styles.reminderButton,
+
+                        selected &&
+                          styles.reminderButtonSelected,
+
+                        !dueDate &&
+                          styles.reminderButtonDisabled,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.reminderText,
+
+                          selected &&
+                            styles.reminderTextSelected,
+
+                          !dueDate &&
+                            styles.reminderTextDisabled,
+                        ]}
+                      >
+                        {option.label}
+                      </Text>
+                    </Pressable>
+                  );
+                }
+              )}
+            </ScrollView>
+
+            {!dueDate && (
+              <Text
+                style={
+                  styles.reminderHint
+                }
+              >
+                Select a due date to enable
+                reminders.
+              </Text>
+            )}
+
+            {dueDate &&
+              selectedReminder && (
+                <Text
+                  style={
+                    styles.selectedReminder
+                  }
+                >
+                  🔔{" "}
+                  {selectedReminder.label}
+                </Text>
+              )}
+
+            <View
+              style={
+                styles.buttonContainer
+              }
+            >
               <PrimaryButton
                 title={buttonTitle}
                 onPress={handleSave}
               />
 
               <Pressable
-                style={styles.cancelButton}
+                style={
+                  styles.cancelButton
+                }
                 onPress={onClose}
               >
-                <Text style={styles.cancel}>
+                <Text
+                  style={styles.cancel}
+                >
                   Cancel
                 </Text>
               </Pressable>
@@ -220,11 +380,12 @@ export default function AddTaskModal({
   );
 }
 
-const styles = StyleSheet.create({  
+const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: "rgba(0,0,0,0.35)",
+    backgroundColor:
+      "rgba(0,0,0,0.35)",
   },
 
   scrollView: {
@@ -238,21 +399,30 @@ const styles = StyleSheet.create({
 
   container: {
     backgroundColor: Colors.surface,
-    borderTopLeftRadius: Radius.xl,
-    borderTopRightRadius: Radius.xl,
 
-    paddingHorizontal: Spacing.xl,
+    borderTopLeftRadius:
+      Radius.xl,
+
+    borderTopRightRadius:
+      Radius.xl,
+
+    paddingHorizontal:
+      Spacing.xl,
+
     paddingTop: Spacing.xl,
 
     paddingBottom: 40,
 
     borderWidth: 1,
+
     borderColor: Colors.border,
   },
 
   heading: {
     fontSize: Typography.h2,
+
     fontWeight: "700",
+
     color: Colors.text,
 
     marginBottom: Spacing.xl,
@@ -260,21 +430,86 @@ const styles = StyleSheet.create({
 
   label: {
     fontSize: Typography.body,
+
     fontWeight: "600",
 
     color: Colors.text,
 
     marginTop: Spacing.md,
+
     marginBottom: Spacing.sm,
+  },
+
+  reminderContainer: {
+    paddingVertical: 4,
+    gap: 8,
+  },
+
+  reminderButton: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+
+    borderRadius: Radius.full,
+
+    backgroundColor: Colors.background,
+
+    borderWidth: 1,
+
+    borderColor: Colors.border,
+  },
+
+  reminderButtonSelected: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+
+  reminderButtonDisabled: {
+    opacity: 0.45,
+  },
+
+  reminderText: {
+    color: Colors.text,
+
+    fontSize: Typography.small,
+
+    fontWeight: "600",
+  },
+
+  reminderTextSelected: {
+    color: Colors.white,
+  },
+
+  reminderTextDisabled: {
+    color: Colors.textSecondary,
+  },
+
+  reminderHint: {
+    marginTop: 8,
+
+    color: Colors.textSecondary,
+
+    fontSize: Typography.small,
+  },
+
+  selectedReminder: {
+    marginTop: 8,
+
+    color: Colors.primary,
+
+    fontSize: Typography.small,
+
+    fontWeight: "600",
   },
 
   buttonContainer: {
     marginTop: Spacing.xl,
+
     marginBottom: Spacing.md,
   },
 
   cancelButton: {
     marginTop: Spacing.md,
+
     paddingVertical: Spacing.sm,
   },
 

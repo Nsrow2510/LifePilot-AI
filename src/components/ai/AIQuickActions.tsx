@@ -1,10 +1,20 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
-import { QUICK_ACTIONS, QuickAction } from "@/constants/ai";
+import { Zap } from "lucide-react-native";
+
+import {
+  QUICK_ACTIONS,
+  QuickAction,
+} from "@/constants/ai";
+
 import AIQuickActionCard from "./AIQuickActionCard";
 
-import { Colors, Spacing, Typography } from "@/theme";
+import { Colors } from "@/theme";
 
 interface Props {
   onActionPress: (action: QuickAction) => void;
@@ -15,7 +25,17 @@ export default function AIQuickActions({
 }: Props) {
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>⚡ Quick Actions</Text>
+      <View style={styles.headingRow}>
+        <Zap
+          size={18}
+          color={Colors.primary}
+          strokeWidth={2.2}
+        />
+
+        <Text style={styles.heading}>
+          Quick Actions
+        </Text>
+      </View>
 
       <View style={styles.grid}>
         {QUICK_ACTIONS.map((action) => (
@@ -26,7 +46,9 @@ export default function AIQuickActions({
             <AIQuickActionCard
               title={action.title}
               icon={action.icon}
-              onPress={() => onActionPress(action)}
+              onPress={() =>
+                onActionPress(action)
+              }
             />
           </View>
         ))}
@@ -37,25 +59,41 @@ export default function AIQuickActions({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: Spacing.xl,
-    marginBottom: Spacing.lg,
+    marginTop: 14,
+
+    // IMPORTANT:
+    // aligns section with Recent Chats
+    paddingHorizontal: 20,
+
+    marginBottom: 12,
+  },
+
+  headingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 10,
   },
 
   heading: {
-  fontSize: Typography.h3,
-  fontWeight: "700",
-  color: Colors.text,
-  marginBottom: Spacing.lg,
-},
+    marginLeft: 7,
+
+    fontSize: 20,
+    fontWeight: "700",
+
+    color: Colors.text,
+
+    letterSpacing: -0.3,
+  },
 
   grid: {
-  flexDirection: "row",
-  flexWrap: "wrap",
-  justifyContent: "space-between",
-},
+    flexDirection: "row",
+    flexWrap: "wrap",
 
-cardWrapper: {
-  width: "48%",
-  marginBottom: Spacing.md,
-},
+    columnGap: 10,
+    rowGap: 10,
+  },
+
+  cardWrapper: {
+    width: "48%",
+  },
 });

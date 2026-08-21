@@ -4,9 +4,13 @@ import {
   StyleSheet,
   Text,
 } from "react-native";
+
 import { Plus } from "lucide-react-native";
 
-import { Colors, Spacing, Typography } from "@/theme";
+import {
+  Colors,
+  Typography,
+} from "@/theme";
 
 interface Props {
   onPress: () => void;
@@ -24,8 +28,9 @@ export default function NewChatButton({
       ]}
     >
       <Plus
-        size={22}
-        color="#fff"
+        size={20}
+        color="#FFFFFF"
+        strokeWidth={2.2}
       />
 
       <Text style={styles.text}>
@@ -37,9 +42,9 @@ export default function NewChatButton({
 
 const styles = StyleSheet.create({
   button: {
-    height: 56,
+    height: 50,
 
-    borderRadius: 18,
+    borderRadius: 16,
 
     backgroundColor: Colors.primary,
 
@@ -47,28 +52,30 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
 
-    marginBottom: Spacing.lg,
+    marginHorizontal: 20,
+    marginTop: 14,
+    marginBottom: 8,
 
     shadowColor: "#000",
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
     shadowOffset: {
       width: 0,
-      height: 5,
+      height: 3,
     },
 
-    elevation: 5,
+    elevation: 3,
   },
 
   pressed: {
     transform: [{ scale: 0.98 }],
-    opacity: 0.95,
+    opacity: 0.9,
   },
 
   text: {
-    marginLeft: 8,
-    color: "#fff",
-    fontWeight: "700",
+    marginLeft: 7,
+    color: "#FFFFFF",
+    fontWeight: "600",
     fontSize: Typography.body,
   },
 });

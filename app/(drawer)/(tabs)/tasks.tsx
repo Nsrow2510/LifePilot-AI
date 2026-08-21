@@ -1,4 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+import { useAuth } from "@/hooks/useAuth";
+
 import {
   FlatList,
   Pressable,
@@ -7,23 +15,24 @@ import {
   View,
 } from "react-native";
 
-import { Plus, CheckCircle2, Clock3, AlertTriangle } from "lucide-react-native";
+import {
+  Plus,
+  Search,
+  SlidersHorizontal,
+} from "lucide-react-native";
 
 import {
   AppHeader,
-  AppTextInput,
   TaskCard,
   AddTaskModal,
+  Screen,
 } from "@/components";
 
-import { Screen } from "@/components";
 import { useTasks } from "@/hooks/useTasks";
 
 import {
   Colors,
   Radius,
-  Spacing,
-  Typography,
 } from "@/theme";
 
 import {
@@ -33,14 +42,16 @@ import {
 
 export default function TasksScreen() {
   const {
-  tasks,
-  isLoading,
-  load,
-  addTask,
-  updateTask,
-  toggleTask,
-  deleteTask,
-} = useTasks();
+    tasks,
+    isLoading,
+    load,
+    addTask,
+    updateTask,
+    toggleTask,
+    deleteTask,
+  } = useTasks();
+
+  const { user } = useAuth();
 
   const [modalVisible, setModalVisible] =
     useState(false);
@@ -67,530 +78,525 @@ export default function TasksScreen() {
     useState("");
 
   const [filter, setFilter] = useState<
-    "All" | "Pending" | "Completed"
+    "All" | "Today" | "Upcoming" | "Completed"
   >("All");
 
-  const totalTasks = tasks.length;
+  const loadTasks = useCallback(async () => {
+    if (!user) return;
+    await load();
+  }, [user, load]);
 
-  const completedTasks = useMemo(
-    () => tasks.filter((t) => t.completed).length,
-    [tasks]
+  useEffect(() => {
+    if (user) {
+      loadTasks();
+    }
+  }, [user, loadTasks]);
+
+  const getDateString = (date: Date) => {
+    return (
+      date.getFullYear() +
+      "-" +
+      String(date.getMonth() + 1).padStart(2, "0") +
+      "-" +
+      String(date.getDate()).padStart(2, "0")
+    );
+  };
+
+  const todayString = getDateString(
+    new Date()
   );
 
-  const pendingTasks = totalTasks - completedTasks;
+  const filteredTasks = useMemo(() => {
+    const query =
+      searchQuery.trim().toLowerCase();
 
-  const overdueTasks = useMemo(
-    () =>
-      tasks.filter(
-        (t) =>
-          !t.completed &&
-          t.dueDate &&
-          new Date(t.dueDate) < new Date()
-      ).length,
-    [tasks]
-  );
+    return tasks.filter((task) => {
+      const matchesSearch =
+        task.title
+          .toLowerCase()
+          .includes(query) ||
+        (task.description ?? "")
+          .toLowerCase()
+          .includes(query);
 
-  const progress =
-    totalTasks === 0
-      ? 0
-      : Math.round(
-          (completedTasks / totalTasks) * 100
-        );
+      if (!matchesSearch) {
+        return false;
+      }
 
-  const filteredTasks = useMemo(
-    () =>
-      tasks.filter((task) => {
-        const matchesSearch =
-          task.title
-            .toLowerCase()
-            .includes(searchQuery.toLowerCase()) ||
-          (task.description ?? "")
-            .toLowerCase()
-            .includes(searchQuery.toLowerCase());
+      // Completed filter
+      if (filter === "Completed") {
+        return task.completed;
+      }
 
-        const matchesFilter =
-          filter === "All"
-            ? true
-            : filter === "Completed"
-            ? task.completed
-            : !task.completed;
+      // All other filters show incomplete tasks
+      if (task.completed) {
+        return false;
+      }
+
+      // All tasks
+      if (filter === "All") {
+        return true;
+      }
+
+      // Today
+      if (filter === "Today") {
+        if (!task.dueDate) {
+          return true;
+        }
 
         return (
-          matchesSearch &&
-          matchesFilter
+          getDateString(
+            new Date(task.dueDate)
+          ) === todayString
         );
-      }),
-    [tasks, searchQuery, filter]
-  );
+      }
 
-  const loadTasks = useCallback(async () => {
-  await load();
-}, [load]);
+      // Upcoming
+      if (filter === "Upcoming") {
+        if (!task.dueDate) {
+          return false;
+        }
 
-useEffect(() => {
-  loadTasks();
-}, [loadTasks]);
-
-if (isLoading) {
-  return (
-    <Screen>
-      <AppHeader title="Tasks" compact />
-
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <Text>Loading tasks...</Text>
-      </View>
-    </Screen>
-  );
-}
-  return (
-  <Screen>
-    <AppHeader title="Tasks" compact />
-
-    {/* Progress Card */}
-    <View style={styles.progressCard}>
-      <View style={styles.progressHeader}>
-        <Text style={styles.progressTitle}>
-          Today's Progress
-        </Text>
-
-        <Text style={styles.progressCount}>
-          {completedTasks} / {totalTasks} Tasks
-        </Text>
-      </View>
-
-      <View style={styles.progressBar}>
-        <View
-          style={[
-            styles.progressFill,
-            {
-              width: `${progress}%`,
-            },
-          ]}
-        />
-      </View>
-
-      <Text style={styles.progressSubtitle}>
-        {progress}% Completed
-      </Text>
-    </View>
-
-    {/* Statistics */}
-    <View style={styles.statsRow}>
-      <View style={styles.statCard}>
-        <Clock3
-          size={22}
-          color={Colors.warning}
-        />
-
-        <Text style={styles.statValue}>
-          {pendingTasks}
-        </Text>
-
-        <Text style={styles.statLabel}>
-          Pending
-        </Text>
-      </View>
-
-      <View style={styles.statCard}>
-        <CheckCircle2
-          size={22}
-          color={Colors.success}
-        />
-
-        <Text style={styles.statValue}>
-          {completedTasks}
-        </Text>
-
-        <Text style={styles.statLabel}>
-          Completed
-        </Text>
-      </View>
-
-      <View style={styles.statCard}>
-        <AlertTriangle
-          size={22}
-          color={Colors.error}
-        />
-
-        <Text style={styles.statValue}>
-          {overdueTasks}
-        </Text>
-
-        <Text style={styles.statLabel}>
-          Overdue
-        </Text>
-      </View>
-    </View>
-
-    {/* Search */}
-    <AppTextInput
-      placeholder="Search tasks..."
-      value={searchQuery}
-      onChangeText={setSearchQuery}
-    />
-
-    {/* Filters */}
-    <View style={styles.filters}>
-      {["All", "Pending", "Completed"].map(
-        (item) => (
-          <Pressable
-            key={item}
-            style={[
-              styles.filterButton,
-              filter === item &&
-                styles.activeFilter,
-            ]}
-            onPress={() =>
-              setFilter(
-                item as
-                  | "All"
-                  | "Pending"
-                  | "Completed"
-              )
-            }
-          >
-            <Text
-              style={[
-                styles.filterText,
-                filter === item &&
-                  styles.activeFilterText,
-              ]}
-            >
-              {item}
-            </Text>
-          </Pressable>
-        )
-      )}
-    </View>
-
-    <FlatList
-  data={filteredTasks}
-  keyExtractor={(item) => item.id}
-  showsVerticalScrollIndicator={false}
-  refreshing={isLoading}
-  onRefresh={loadTasks}
-  contentContainerStyle={{
-    paddingBottom: 120,
-  }}
-  ListEmptyComponent={
-    <View style={styles.emptyContainer}>
-      <Text style={styles.emptyEmoji}>📝</Text>
-
-      <Text style={styles.emptyTitle}>
-        No Tasks Yet
-      </Text>
-
-      <Text style={styles.emptySubtitle}>
-        Tap the + button to create your first
-        task.
-      </Text>
-    </View>
-  }
-  renderItem={({ item }) => (
-    <TaskCard
-      task={item}
-      onToggle={() => toggleTask(item.id)}
-      onEdit={() => {
-        setEditingTaskId(item.id);
-        setEditingTitle(item.title);
-        setEditingDescription(
-          item.description ?? ""
+        return (
+          getDateString(
+            new Date(task.dueDate)
+          ) > todayString
         );
-        setEditingPriority(item.priority);
-        setEditingCategory(item.category);
-        setEditingDueDate(item.dueDate);
+      }
 
-        setModalVisible(true);
-      }}
-      onDelete={() => deleteTask(item.id)}
-    />
-  )}
-/>
-          <AddTaskModal
-        visible={modalVisible}
-        title={editingTitle}
-        description={editingDescription}
-        priority={editingPriority}
-        category={editingCategory}
-        dueDate={editingDueDate}
-        heading={
-          editingTaskId
-            ? "Edit Task"
-            : "Add Task"
-        }
-        buttonTitle={
-          editingTaskId
-            ? "Save Changes"
-            : "Create Task"
-        }
-        onClose={() => {
-          setModalVisible(false);
+      return true;
+    });
+  }, [
+    tasks,
+    searchQuery,
+    filter,
+    todayString,
+  ]);
 
-          setEditingTaskId(null);
-          setEditingTitle("");
-          setEditingDescription("");
+  const handleEdit = (task: any) => {
+    setEditingTaskId(task.id);
+    setEditingTitle(task.title);
+    setEditingDescription(
+      task.description ?? ""
+    );
+    setEditingPriority(task.priority);
+    setEditingCategory(task.category);
+    setEditingDueDate(task.dueDate);
+    setModalVisible(true);
+  };
 
-          setEditingPriority("medium");
-          setEditingCategory(undefined);
-          setEditingDueDate(undefined);
-        }}
-        onSave={async (
+  const resetModal = () => {
+    setModalVisible(false);
+    setEditingTaskId(null);
+    setEditingTitle("");
+    setEditingDescription("");
+    setEditingPriority("medium");
+    setEditingCategory(undefined);
+    setEditingDueDate(undefined);
+  };
+
+  const handleSave = async (
+    title: string,
+    description: string,
+    priority: TaskPriority,
+    category: TaskCategory | undefined,
+    dueDate: string | undefined,
+    reminder: number | undefined
+  ) => {
+    if (editingTaskId) {
+      await updateTask(
+        editingTaskId,
+        {
           title,
           description,
           priority,
           category,
-          dueDate
-        ) => {
-          if (editingTaskId) {
-            await updateTask(editingTaskId, {
-              title,
-              description,
-              priority,
-              category,
-              dueDate,
-            });
-          } else {
-            await addTask({
-              title,
-              description,
-              completed: false,
-              priority,
-              category,
-              dueDate,
-            });
-          }
+          dueDate,
+          reminder,
+        }
+      );
+    } else {
+      await addTask({
+        title,
+        description,
+        completed: false,
+        priority,
+        category,
+        dueDate,
+        reminder,
+      });
+    }
 
-          setModalVisible(false);
+    resetModal();
+  };
 
-          setEditingTaskId(null);
-          setEditingTitle("");
-          setEditingDescription("");
-
-          setEditingPriority("medium");
-          setEditingCategory(undefined);
-          setEditingDueDate(undefined);
-        }}
-      />
-
-      <Pressable
-        style={({ pressed }) => [
-          styles.fab,
-          pressed && styles.fabPressed,
-        ]}
-        onPress={() => {
-          setEditingTaskId(null);
-
-          setEditingTitle("");
-          setEditingDescription("");
-
-          setEditingPriority("medium");
-          setEditingCategory(undefined);
-          setEditingDueDate(undefined);
-
-          setModalVisible(true);
-        }}
-      >
-        <Plus
-          color="white"
-          size={30}
-          strokeWidth={2.5}
+  if (user && isLoading && tasks.length === 0) {
+    return (
+      <Screen>
+        <AppHeader
+          title="Tasks"
+          subtitle="Things to focus on today"
+          compact
         />
-      </Pressable>
+
+        <View style={styles.loading}>
+          <Text style={styles.loadingText}>
+            Loading tasks...
+          </Text>
+        </View>
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <View style={styles.container}>
+
+        {/* HEADER */}
+
+        <AppHeader
+          title="Tasks"
+          subtitle="Things to focus on today"
+          compact
+        />
+
+        {/* SEARCH */}
+
+        <View style={styles.searchContainer}>
+          <Search
+            size={19}
+            color={Colors.textSecondary}
+            strokeWidth={2.2}
+          />
+
+          <TextInput
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+        </View>
+
+        {/* FILTERS */}
+
+        <View style={styles.filterRow}>
+          <View style={styles.chips}>
+            {(
+              [
+                "All",
+                "Today",
+                "Upcoming",
+                "Completed",
+              ] as const
+            ).map((item) => {
+              const active =
+                filter === item;
+
+              return (
+                <Pressable
+                  key={item}
+                  onPress={() =>
+                    setFilter(item)
+                  }
+                  style={[
+                    styles.filterChip,
+                    active &&
+                      styles.activeFilterChip,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.filterChipText,
+                      active &&
+                        styles.activeFilterChipText,
+                    ]}
+                  >
+                    {item}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Pressable
+            style={styles.addButton}
+            onPress={() => {
+              resetModal();
+              setModalVisible(true);
+            }}
+          >
+            <Plus
+              size={24}
+              color={Colors.white}
+              strokeWidth={2.4}
+            />
+          </Pressable>
+        </View>
+
+        {/* SECTION HEADER */}
+
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>
+            {filter === "All"
+              ? "All Tasks"
+              : filter}
+          </Text>
+
+          <Pressable
+            style={styles.filterButton}
+          >
+            <SlidersHorizontal
+              size={16}
+              color={Colors.primary}
+            />
+
+            <Text
+              style={styles.filterButtonText}
+            >
+              Filter
+            </Text>
+          </Pressable>
+        </View>
+
+        {/* TASK LIST */}
+
+        <FlatList
+          data={filteredTasks}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
+          refreshing={isLoading}
+          onRefresh={loadTasks}
+          contentContainerStyle={
+            styles.listContent
+          }
+          ListEmptyComponent={
+            <View
+              style={styles.emptyContainer}
+            >
+              <Text
+                style={styles.emptyTitle}
+              >
+                No tasks here
+              </Text>
+
+              <Text
+                style={styles.emptySubtitle}
+              >
+                Tap the + button to create
+                a task.
+              </Text>
+            </View>
+          }
+          renderItem={({ item }) => (
+            <TaskCard
+              task={item}
+              onToggle={() =>
+                toggleTask(item.id)
+              }
+              onEdit={() =>
+                handleEdit(item)
+              }
+              onDelete={() =>
+                deleteTask(item.id)
+              }
+            />
+          )}
+        />
+
+        {/* ADD / EDIT MODAL */}
+
+        <AddTaskModal
+          visible={modalVisible}
+          title={editingTitle}
+          description={editingDescription}
+          priority={editingPriority}
+          category={editingCategory}
+          dueDate={editingDueDate}
+          heading={
+            editingTaskId
+              ? "Edit Task"
+              : "Add Task"
+          }
+          buttonTitle={
+            editingTaskId
+              ? "Save Changes"
+              : "Create Task"
+          }
+          onClose={resetModal}
+          onSave={handleSave}
+        />
+      </View>
     </Screen>
   );
 }
+
+function TextInput({
+  value,
+  onChangeText,
+}: {
+  value: string;
+  onChangeText: (value: string) => void;
+}) {
+  const RNTextInput =
+    require("react-native").TextInput;
+
+  return (
+    <RNTextInput
+      value={value}
+      onChangeText={onChangeText}
+      placeholder="Search tasks"
+      placeholderTextColor={
+        Colors.textSecondary
+      }
+      style={styles.searchInput}
+      autoCapitalize="none"
+      autoCorrect={false}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
-  /* ---------------- Progress Card ---------------- */
-
-  progressCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.xl,
-
-    padding: Spacing.lg,
-
-    marginTop: Spacing.md,
-    marginBottom: Spacing.lg,
-
-    borderWidth: 1,
-    borderColor: Colors.border,
-
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-
-    elevation: 3,
+  container: {
+    flex: 1,
   },
 
-  progressHeader: {
+  searchContainer: {
+    height: 46,
+
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+
+    backgroundColor: "#F0F0F8",
+
+    borderRadius: 14,
+
+    paddingHorizontal: 14,
+
+    marginTop: 10,
+    marginBottom: 14,
   },
 
-  progressTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: Colors.text,
-  },
-
-  progressPercent: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: Colors.primary,
-  },
-
-  progressBar: {
-    height: 10,
-
-    backgroundColor: "#E8ECF2",
-
-    borderRadius: Radius.full,
-
-    marginTop: 18,
-
-    overflow: "hidden",
-  },
-
-  progressFill: {
-    height: "100%",
-
-    backgroundColor: Colors.primary,
-
-    borderRadius: Radius.full,
-  },
-
-  progressSubtitle: {
-    marginTop: 12,
-
-    color: Colors.textSecondary,
-
-    fontSize: Typography.caption,
-  },
-
-  /* ---------------- Statistics ---------------- */
-
-  statsRow: {
-    flexDirection: "row",
-
-    justifyContent: "space-between",
-
-    marginBottom: Spacing.lg,
-  },
-
-  statCard: {
+  searchInput: {
     flex: 1,
 
-    backgroundColor: Colors.surface,
+    marginLeft: 9,
 
-    borderRadius: Radius.lg,
+    paddingVertical: 0,
 
-    paddingVertical: 14,
-
-    alignItems: "center",
-
-    borderWidth: 1,
-    borderColor: Colors.border,
-
-    marginHorizontal: 4,
-  },
-
-  statValue: {
-    marginTop: 6,
-
-    fontSize: 22,
-
-    fontWeight: "800",
+    fontSize: 15,
 
     color: Colors.text,
   },
 
-  statLabel: {
-    marginTop: 2,
-
-    fontSize: Typography.small,
-
-    color: Colors.textSecondary,
-  },
-
-  /* ---------------- Filters ---------------- */
-
-  filters: {
+  filterRow: {
     flexDirection: "row",
 
-    marginTop: -2,
+    alignItems: "center",
+
+    justifyContent: "space-between",
 
     marginBottom: 18,
   },
 
-  filterButton: {
-    paddingHorizontal: 18,
+  chips: {
+    flexDirection: "row",
 
-    paddingVertical: 10,
+    alignItems: "center",
+
+    flex: 1,
+  },
+
+  filterChip: {
+    paddingHorizontal: 13,
+
+    paddingVertical: 7,
 
     borderRadius: Radius.full,
 
-    borderWidth: 1,
+    backgroundColor: "#EEEEFA",
 
-    borderColor: Colors.border,
-
-    marginRight: 10,
-
-    backgroundColor: Colors.surface,
+    marginRight: 7,
   },
 
-  activeFilter: {
+  activeFilterChip: {
     backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-
-    shadowColor: Colors.primary,
-    shadowOpacity: 0.18,
-    shadowRadius: 6,
-    shadowOffset: {
-        width: 0,
-        height: 3,
-    },
-
-    elevation: 3,
-},
-
-  filterText: {
-    color: Colors.text,
-
-    fontWeight: "600",
   },
 
-  activeFilterText: {
+  filterChipText: {
+    fontSize: 13,
+
+    fontWeight: "700",
+
+    color: Colors.primary,
+  },
+
+  activeFilterChipText: {
     color: Colors.white,
   },
 
-  /* ---------------- Empty State ---------------- */
+  addButton: {
+    width: 48,
+    height: 48,
+
+    borderRadius: 15,
+
+    backgroundColor: Colors.primary,
+
+    alignItems: "center",
+    justifyContent: "center",
+
+    marginLeft: 8,
+  },
+
+  sectionHeader: {
+    flexDirection: "row",
+
+    justifyContent:
+      "space-between",
+
+    alignItems: "center",
+
+    marginBottom: 10,
+  },
+
+  sectionTitle: {
+    fontSize: 20,
+
+    fontWeight: "800",
+
+    color: Colors.text,
+
+    letterSpacing: -0.3,
+  },
+
+  filterButton: {
+    flexDirection: "row",
+
+    alignItems: "center",
+
+    gap: 5,
+  },
+
+  filterButtonText: {
+    fontSize: 14,
+
+    fontWeight: "700",
+
+    color: Colors.primary,
+  },
+
+  listContent: {
+    paddingBottom: 120,
+  },
 
   emptyContainer: {
     alignItems: "center",
 
-    marginTop: 80,
+    paddingTop: 70,
 
     paddingHorizontal: 30,
   },
 
-  emptyEmoji: {
-    fontSize: 60,
-  },
-
   emptyTitle: {
-    marginTop: 20,
-
-    fontSize: 24,
+    fontSize: 20,
 
     fontWeight: "700",
 
@@ -598,67 +604,26 @@ const styles = StyleSheet.create({
   },
 
   emptySubtitle: {
-    marginTop: 10,
+    marginTop: 8,
+
+    fontSize: 14,
 
     textAlign: "center",
 
     color: Colors.textSecondary,
-
-    fontSize: Typography.body,
-
-    lineHeight: 24,
   },
 
-  /* ---------------- Floating Button ---------------- */
-
-  fab: {
-    position: "absolute",
-
-    right: 24,
-
-    bottom: 96,
-
-    width: 64,
-
-    height: 64,
-
-    borderRadius: 32,
-
-    backgroundColor: Colors.primary,
+  loading: {
+    flex: 1,
 
     justifyContent: "center",
 
     alignItems: "center",
-
-    shadowColor: "#000",
-
-    shadowOpacity: 0.25,
-
-    shadowRadius: 12,
-
-    shadowOffset: {
-      width: 0,
-      height: 6,
-    },
-
-    elevation: 12,
   },
 
-  fabPressed: {
-    transform: [
-      {
-        scale: 0.94,
-      },
-    ],
+  loadingText: {
+    fontSize: 15,
+
+    color: Colors.textSecondary,
   },
-
-  progressCount: {
-    marginTop: 6,
-
-    fontSize: 16,
-
-    fontWeight: "700",
-
-    color: Colors.primary,
-},
 });

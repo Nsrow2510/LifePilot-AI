@@ -1,32 +1,75 @@
 import "react-native-url-polyfill/auto";
 
-import * as SecureStore from "expo-secure-store";
-import { createClient } from "@supabase/supabase-js";
+import {
+  AppState,
+  Platform,
+} from "react-native";
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL!;
+import AsyncStorage from
+  "@react-native-async-storage/async-storage";
+
+import {
+  createClient,
+  processLock,
+} from "@supabase/supabase-js";
+
+const supabaseUrl =
+  process.env.EXPO_PUBLIC_SUPABASE_URL!;
+
 const supabaseAnonKey =
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!;
 
-const ExpoSecureStorage = {
-  getItem: (key: string) =>
-    SecureStore.getItemAsync(key),
+export const supabase =
+  createClient(
+    supabaseUrl,
+    supabaseAnonKey,
+    {
+      auth: {
+        /*
+         * ==================================================
+         * SESSION PERSISTENCE
+         * ==================================================
+         *
+         * Supabase session is stored in AsyncStorage.
+         *
+         * This keeps the LifePilot user logged in
+         * after closing/reopening the app.
+         */
 
-  setItem: (key: string, value: string) =>
-    SecureStore.setItemAsync(key, value),
+        storage:
+          Platform.OS !== "web"
+            ? AsyncStorage
+            : undefined,
 
-  removeItem: (key: string) =>
-    SecureStore.deleteItemAsync(key),
-};
+        persistSession: true,
 
-export const supabase = createClient(
-  supabaseUrl,
-  supabaseAnonKey,
-  {
-    auth: {
-      storage: ExpoSecureStorage,
-      autoRefreshToken: true,
-      persistSession: true,
-      detectSessionInUrl: false,
-    },
-  }
-);
+        autoRefreshToken: true,
+
+        detectSessionInUrl: false,
+
+        lock: processLock,
+      },
+    }
+  );
+
+/*
+ * ====================================================
+ * SUPABASE AUTO TOKEN REFRESH
+ * ====================================================
+ *
+ * Start refreshing Supabase auth tokens when the
+ * application becomes active.
+ */
+
+if (Platform.OS !== "web") {
+  AppState.addEventListener(
+    "change",
+    (state) => {
+      if (state === "active") {
+        supabase.auth.startAutoRefresh();
+      } else {
+        supabase.auth.stopAutoRefresh();
+      }
+    }
+  );
+}

@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { router } from "expo-router";
+import { signInWithGoogle } from "@/services/supabase/auth";
 
 import Screen from "@/components/common/Screen";
 import PrimaryButton from "@/components/buttons/PrimaryButton";
@@ -42,7 +43,13 @@ export default function WelcomeScreen() {
 
           <PrimaryButton
             title="Continue with Google"
-            onPress={() => {}}
+            onPress={async () => {
+              try {
+                await signInWithGoogle();
+              } catch (e) {
+                console.error(e);
+              }
+            }}
           />
 
           <Pressable

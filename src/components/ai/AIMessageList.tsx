@@ -37,6 +37,12 @@ export default function AIMessageList({
     item,
   }) => <AIChatBubble message={item} />;
 
+  console.log(
+  "AIMessageList Render:",
+  messages.length,
+  messages.map((m) => m.content)
+);
+
   return (
     <FlatList
       ref={listRef}

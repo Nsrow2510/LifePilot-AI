@@ -1,4 +1,5 @@
 import React from "react";
+
 import {
   Pressable,
   StyleSheet,
@@ -6,16 +7,16 @@ import {
   View,
 } from "react-native";
 
-import { Menu, Bell } from "lucide-react-native";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { Menu } from "lucide-react-native";
+
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
   DrawerActions,
   useNavigation,
 } from "@react-navigation/native";
+
+import { useAuth } from "@/hooks/useAuth";
 
 import {
   Colors,
@@ -46,51 +47,77 @@ export default function AppHeader({
   compact = false,
 }: AppHeaderProps) {
   const navigation = useNavigation();
+
   const insets = useSafeAreaInsets();
 
+  const { user } = useAuth();
+
+  /*
+   * Get user's first initial.
+   *
+   * Example:
+   * Navneet Kaur -> N
+   */
+  const fullName =
+    user?.user_metadata?.full_name ??
+    user?.user_metadata?.name ??
+    user?.email ??
+    "U";
+
+  const userInitial =
+    fullName
+      .trim()
+      .charAt(0)
+      .toUpperCase() || "U";
+
   return (
-    <SafeAreaView
-      edges={[]}
+    <View
       style={[
-        styles.safeArea,
+        styles.container,
         {
           paddingTop: compact
-            ? Math.max(insets.top - 18, 2)
-            : Math.max(insets.top - 6, 8),
+            ? 0
+            : insets.top,
         },
       ]}
     >
-      <View
-        style={[
-          styles.topRow,
-          compact && styles.topRowCompact,
-        ]}
-      >
+      {/* Menu + Profile Initial */}
+
+      <View style={styles.topRow}>
         <Pressable
           onPress={() =>
-            navigation.dispatch(DrawerActions.openDrawer())
+            navigation.dispatch(
+              DrawerActions.openDrawer()
+            )
           }
+          hitSlop={10}
         >
           <Menu
-            size={28}
+            size={27}
             color={Colors.text}
           />
         </Pressable>
 
         {showNotification ? (
-          <Pressable style={styles.notification}>
-            <Bell
-              size={22}
-              color={Colors.text}
-            />
+          <Pressable
+            style={styles.avatar}
+            hitSlop={6}
+          >
+            <Text style={styles.avatarText}>
+              {userInitial}
+            </Text>
           </Pressable>
         ) : (
-          <View style={{ width: 42 }} />
+          <View
+            style={styles.avatarPlaceholder}
+          />
         )}
       </View>
 
+      {/* Greeting Header */}
+
       {showGreeting ? (
-        <>
+        <View style={styles.greetingContainer}>
           <Text style={styles.greeting}>
             {greeting}
           </Text>
@@ -102,49 +129,97 @@ export default function AppHeader({
           <Text style={styles.date}>
             {date}
           </Text>
-        </>
+        </View>
       ) : (
-        <View
-  style={[
-    styles.titleContainer,
-    compact && styles.screenTitleCompact,
-  ]}
->
-  <Text style={styles.screenTitle}>
-    {title}
-  </Text>
+        /* Normal Screen Header */
 
-  {subtitle ? (
-    <Text style={styles.subtitle}>
-      {subtitle}
-    </Text>
-  ) : null}
-</View>
+        <View
+          style={[
+            styles.titleContainer,
+            compact &&
+              styles.titleContainerCompact,
+          ]}
+        >
+          <Text style={styles.screenTitle}>
+            {title}
+          </Text>
+
+          {subtitle ? (
+            <Text style={styles.subtitle}>
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-  backgroundColor: Colors.background,
-  paddingHorizontal: Spacing.lg,
-  paddingBottom: 4,
-},
+  container: {
+    backgroundColor: Colors.background,
+    paddingHorizontal: 0,
+    paddingBottom: 8,
+  },
 
   topRow: {
+    height: 48,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+
+    // position icons closer to the edges
+    paddingHorizontal: 0,
   },
 
-  topRowCompact: {
-  marginTop: -20,
-  marginBottom: 6,
-},
+  avatar: {
+    width: 46,
+    height: 46,
+    borderRadius: 15,
+    backgroundColor: Colors.primary,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  avatarText: {
+    color: Colors.white,
+    fontSize: 20,
+    fontWeight: "800",
+  },
+
+  avatarPlaceholder: {
+    width: 46,
+    height: 46,
+  },
+
+  titleContainer: {
+    marginTop: 24,
+    paddingHorizontal: 30,
+  },
+
+  titleContainerCompact: {
+    marginTop: 8,
+  },
+
+  screenTitle: {
+    fontSize: 30,
+    fontWeight: "800",
+    color: Colors.text,
+    letterSpacing: -0.6,
+  },
+
+  subtitle: {
+    marginTop: 3,
+    fontSize: 15,
+    color: Colors.textSecondary,
+  },
+
+  greetingContainer: {
+    marginTop: 16,
+    paddingHorizontal: 30,
+  },
 
   greeting: {
-    marginTop: 16,
     fontSize: 18,
     color: Colors.textSecondary,
   },
@@ -161,36 +236,4 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: Colors.textSecondary,
   },
-
-  screenTitle: {
-    marginTop: 16,
-    fontSize: 30,
-    fontWeight: "700",
-    color: Colors.text,
-  },
-
-  screenTitleCompact: {
-    marginTop: 6,
-  },
-
-  notification: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-
-  titleContainer: {
-  marginTop: 16,
-},
-
-subtitle: {
-  marginTop: 4,
-  fontSize: 15,
-  color: Colors.textSecondary,
-},
 });

@@ -6,16 +6,10 @@ import {
   View,
 } from "react-native";
 
-import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
-
 import {
   Trash2,
   Circle,
   CircleCheckBig,
-  Pencil,
-  CalendarDays,
-  Tag,
-  Flag,
 } from "lucide-react-native";
 
 import { Task } from "@/types/task";
@@ -23,7 +17,6 @@ import { Task } from "@/types/task";
 import {
   Colors,
   Radius,
-  Spacing,
   Typography,
 } from "@/theme";
 
@@ -34,59 +27,54 @@ interface TaskCardProps {
   onDelete: () => void;
 }
 
-function getPriorityColor(priority: Task["priority"]) {
-  switch (priority) {
-    case "high":
-      return Colors.error;
-
-    case "medium":
-      return Colors.warning;
-
-    default:
-      return Colors.success;
+function formatTaskDate(date?: string) {
+  if (!date) {
+    return "Today";
   }
-}
 
-function getPriorityLabel(priority: Task["priority"]) {
-  switch (priority) {
-    case "high":
-      return "High";
-
-    case "medium":
-      return "Medium";
-
-    default:
-      return "Low";
-  }
-}
-
-function formatDueDate(date?: string) {
-  if (!date) return null;
-
-  const due = new Date(date);
+  const taskDate = new Date(date);
 
   const today = new Date();
 
   const tomorrow = new Date();
   tomorrow.setDate(today.getDate() + 1);
 
-  if (due.toDateString() === today.toDateString()) {
+  if (
+    taskDate.toDateString() ===
+    today.toDateString()
+  ) {
     return "Today";
   }
 
-  if (due.toDateString() === tomorrow.toDateString()) {
+  if (
+    taskDate.toDateString() ===
+    tomorrow.toDateString()
+  ) {
     return "Tomorrow";
   }
 
-  return due.toLocaleDateString();
+  return taskDate.toLocaleDateString(
+    "en-US",
+    {
+      month: "short",
+      day: "numeric",
+    }
+  );
 }
 
-function isOverdue(task: Task) {
-  if (!task.dueDate || task.completed) {
-    return false;
-  }
+function getPriorityLabel(
+  priority: Task["priority"]
+) {
+  switch (priority) {
+    case "high":
+      return "High priority";
 
-  return new Date(task.dueDate) < new Date();
+    case "medium":
+      return "Medium priority";
+
+    default:
+      return "Low priority";
+  }
 }
 
 export default function TaskCard({
@@ -95,268 +83,166 @@ export default function TaskCard({
   onEdit,
   onDelete,
 }: TaskCardProps) {
-  const renderRightActions = () => (
-    <Pressable
-      style={styles.deleteButton}
-      onPress={onDelete}
-    >
-      <Trash2
-        color="white"
-        size={24}
-      />
-
-      <Text style={styles.deleteText}>
-        Delete
-      </Text>
-    </Pressable>
-  );
-
   return (
-    <ReanimatedSwipeable
-      renderRightActions={renderRightActions}
-      overshootRight={false}
-    >
+    <View style={styles.card}>
+      {/* CHECKBOX */}
+
       <Pressable
-        style={styles.card}
         onPress={onToggle}
+        hitSlop={8}
+        style={styles.checkbox}
       >
         {task.completed ? (
           <CircleCheckBig
-            color={Colors.success}
-            size={24}
+            size={34}
+            color={Colors.primary}
+            strokeWidth={2}
           />
         ) : (
           <Circle
-            color={Colors.textSecondary}
-            size={24}
+            size={34}
+            color="#E3E5EE"
+            strokeWidth={2.4}
           />
         )}
-
-        <View style={styles.content}>
-          <Text
-            style={[
-              styles.title,
-              task.completed &&
-                styles.completed,
-            ]}
-          >
-            {task.title}
-          </Text>
-
-          {!!task.description && (
-            <Text style={styles.description}>
-              {task.description}
-            </Text>
-          )}
-
-          <View style={styles.metaContainer}>
-            <View
-              style={[
-                styles.badge,
-                {
-                  borderColor:
-                    getPriorityColor(
-                      task.priority
-                    ),
-                },
-              ]}
-            >
-              <Flag
-                size={14}
-                color={getPriorityColor(
-                  task.priority
-                )}
-              />
-
-              <Text
-                style={[
-                  styles.badgeText,
-                  {
-                    color:
-                      getPriorityColor(
-                        task.priority
-                      ),
-                  },
-                ]}
-              >
-                {getPriorityLabel(
-                  task.priority
-                )}
-              </Text>
-            </View>
-
-            {task.category && (
-              <View style={styles.badge}>
-                <Tag
-                  size={14}
-                  color={
-                    Colors.textSecondary
-                  }
-                />
-
-                <Text
-                  style={
-                    styles.badgeText
-                  }
-                >
-                  {task.category}
-                </Text>
-              </View>
-            )}
-
-            {task.dueDate && (
-              <View
-                style={[
-                  styles.badge,
-                  isOverdue(task) &&
-                    styles.overdueBadge,
-                ]}
-              >
-                <CalendarDays
-                  size={14}
-                  color={
-                    isOverdue(task)
-                      ? Colors.error
-                      : Colors.primary
-                  }
-                />
-
-                <Text
-                  style={[
-                    styles.badgeText,
-                    isOverdue(task) &&
-                      styles.overdueText,
-                  ]}
-                >
-                  {formatDueDate(
-                    task.dueDate
-                  )}
-                </Text>
-              </View>
-            )}
-          </View>
-        </View>
-
-        <Pressable
-          style={styles.editButton}
-          onPress={onEdit}
-          hitSlop={10}
-        >
-          <Pencil
-            size={20}
-            color={Colors.primary}
-          />
-        </Pressable>
       </Pressable>
-    </ReanimatedSwipeable>
+
+      {/* CONTENT */}
+
+      <Pressable
+        style={styles.content}
+        onPress={onEdit}
+      >
+        <Text
+          numberOfLines={1}
+          style={[
+            styles.title,
+            task.completed &&
+              styles.completedTitle,
+          ]}
+        >
+          {task.title}
+        </Text>
+
+        <Text
+          numberOfLines={1}
+          style={[
+            styles.meta,
+            task.completed &&
+              styles.completedMeta,
+          ]}
+        >
+          {formatTaskDate(task.dueDate)}
+          {" • "}
+          {getPriorityLabel(task.priority)}
+        </Text>
+      </Pressable>
+
+      {/* DELETE */}
+
+      <Pressable
+        onPress={onDelete}
+        hitSlop={12}
+        style={styles.deleteButton}
+      >
+        <Trash2
+          size={22}
+          color="#7B7D91"
+          strokeWidth={2}
+        />
+      </Pressable>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({  
+const styles = StyleSheet.create({
   card: {
-  flexDirection: "row",
-  alignItems: "flex-start",
+    width: "100%",
 
-  backgroundColor: Colors.surface,
+    minHeight: 82,
 
-  borderRadius: Radius.xl,
+    flexDirection: "row",
 
-  paddingVertical: 18,
-  paddingHorizontal: 18,
+    alignItems: "center",
 
-  marginBottom: 14,
+    backgroundColor: Colors.surface,
 
-  borderWidth: 1,
-  borderColor: "#EEF2F7",
+    borderRadius: 22,
 
-  shadowColor: "#000",
-  shadowOpacity: 0.05,
-  shadowRadius: 12,
-  shadowOffset: {
-    width: 0,
-    height: 4,
+    borderWidth: 1,
+
+    borderColor: "#E2E4EC",
+
+    paddingHorizontal: 18,
+
+    marginBottom: 14,
   },
 
-  elevation: 3,
-},
+  checkbox: {
+    width: 38,
+
+    height: 48,
+
+    justifyContent: "center",
+
+    alignItems: "flex-start",
+
+    marginRight: 10,
+  },
 
   content: {
     flex: 1,
-    marginLeft: Spacing.md,
+
+    justifyContent: "center",
+
+    paddingVertical: 16,
+
+    paddingRight: 8,
   },
 
   title: {
-  fontSize: 19,
-  fontWeight: "800",
-  color: Colors.text,
-  letterSpacing: -0.4,
-},
+    fontSize: 17,
 
-  completed: {
-    textDecorationLine: "line-through",
-    color: Colors.textSecondary,
-  },
-
-  description: {
-    marginTop: 8,
-    color: Colors.textSecondary,
-    fontSize: Typography.caption,
     lineHeight: 22,
+
+    fontWeight: "700",
+
+    color: Colors.text,
+
+    letterSpacing: -0.2,
   },
 
-  metaContainer: {
-  flexDirection: "row",
-  flexWrap: "wrap",
+  meta: {
+    marginTop: 4,
 
-  marginTop: 14,
+    fontSize: 14,
 
-  gap: 10,
-},
+    lineHeight: 19,
 
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.full,
-    paddingVertical: 7,
-    paddingHorizontal: 12,
-    backgroundColor: Colors.white,
-  },
+    fontWeight: "500",
 
-  badgeText: {
-    marginLeft: 4,
-    fontSize: 13,
-    fontWeight: "600",
     color: Colors.textSecondary,
   },
 
-  overdueBadge: {
-    borderColor: Colors.error,
-    backgroundColor: "#FEF2F2",
+  completedTitle: {
+    textDecorationLine: "line-through",
+
+    color: Colors.textSecondary,
   },
 
-  overdueText: {
-    color: Colors.error,
-  },
-
-  editButton: {
-    padding: Spacing.sm,
-    marginLeft: Spacing.sm,
+  completedMeta: {
+    opacity: 0.7,
   },
 
   deleteButton: {
-    width: 110,
-    marginBottom: Spacing.md,
-    borderRadius: Radius.lg,
-    backgroundColor: Colors.error,
-    justifyContent: "center",
-    alignItems: "center",
-  },
+    width: 38,
 
-  deleteText: {
-    color: Colors.white,
-    fontWeight: "700",
-    marginTop: 4,
+    height: 48,
+
+    justifyContent: "center",
+
+    alignItems: "center",
+
+    marginLeft: 4,
   },
 });
